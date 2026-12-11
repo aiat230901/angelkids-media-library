@@ -13,18 +13,29 @@ test("unknown video has a branded not-found action", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Về Learning Hub" })).toBeVisible();
 });
 
-test("Virtual Teacher Guide lists September through November videos", async ({ page }) => {
+test("Virtual Teacher Guide lists September through December videos", async ({ page }) => {
   await page.goto("/learning/watch");
   await expect(page.getByRole("link", { name: /Virtual Teacher Guide/ })).toHaveAttribute("href", "/learning/watch/virtual-teacher-guide");
 
   await page.goto("/learning/watch/virtual-teacher-guide");
   await expect(page.getByRole("heading", { name: "Virtual Teacher Guide – Hướng dẫn bài học", exact: true })).toBeVisible();
-  await expect(page.locator(".resource-count")).toHaveText("20 học liệu");
+  await expect(page.locator(".resource-count")).toHaveText("22 học liệu");
   await expect(page.getByRole("link", { name: "My Body Can Talk!" })).toHaveAttribute("href", "/learning/watch/virtual-teacher-guide/my-body-can-talk");
   await expect(page.getByRole("link", { name: "Your turn!" })).toHaveAttribute("href", "/learning/watch/virtual-teacher-guide/your-turn");
   await expect(page.getByRole("link", { name: "What Do I Want" })).toHaveAttribute("href", "/learning/watch/virtual-teacher-guide/what-do-i-want");
 
-  for (const [slug, videoId] of [["my-body-can-talk", "pC_GJtjBKdk"], ["your-turn", "ny0lv7h5XcM"], ["what-do-i-want", "pM57TVzQgpE"]]) {
+  await page.getByLabel("Tháng & Chủ đề học").selectOption({ label: "12 - Gia đình | Mùa Đông yêu thương" });
+  await expect(page.locator(".resource-count")).toHaveText("2 học liệu");
+  await expect(page.getByRole("link", { name: "Winter activities" })).toHaveAttribute("href", "/learning/watch/virtual-teacher-guide/winter-activities");
+  await expect(page.getByRole("link", { name: "Winter Talk" })).toHaveAttribute("href", "/learning/watch/virtual-teacher-guide/winter-talk");
+
+  for (const [slug, videoId] of [
+    ["my-body-can-talk", "pC_GJtjBKdk"],
+    ["your-turn", "ny0lv7h5XcM"],
+    ["what-do-i-want", "pM57TVzQgpE"],
+    ["winter-activities", "oxEsqZYoWxI"],
+    ["winter-talk", "OxcX71FhsNI"],
+  ]) {
     await page.goto(`/learning/watch/virtual-teacher-guide/${slug}`);
     await expect(page.locator("iframe")).toHaveAttribute("src", `https://www.youtube-nocookie.com/embed/${videoId}`);
   }
@@ -130,10 +141,10 @@ test("October Poems filter by age, product name, and topic and open the correct 
   }
 });
 
-test("Print and Play cards include the November Drive destination", async ({ page }) => {
+test("Print and Play cards open their Drive destinations in a new tab", async ({ page }) => {
   await page.goto("/learning/print-and-plays");
   const cards = page.locator(".unit-card");
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(4);
   for (const card of await cards.all().then((all) => all.slice(0, 2))) {
     await expect(card).toHaveAttribute("href", "https://drive.google.com/drive/folders/1Ukt9DHvoBpZfP9tT59mhlYN4zGUyIayJ?usp=drive_link");
     await expect(card).toHaveAttribute("target", "_blank");
@@ -143,30 +154,43 @@ test("Print and Play cards include the November Drive destination", async ({ pag
   await expect(november).toHaveAttribute("href", "https://drive.google.com/drive/u/2/folders/1Ukt9DHvoBpZfP9tT59mhlYN4zGUyIayJ");
   await expect(november).toHaveAttribute("target", "_blank");
   await expect(november).toHaveAttribute("rel", "noopener noreferrer");
+
+  const december = page.getByRole("link", { name: "Xem học liệu 12 - Gia đình | Mùa Đông yêu thương" });
+  const decemberUrl = "https://drive.google.com/drive/folders/1Ukt9DHvoBpZfP9tT59mhlYN4zGUyIayJ?usp=drive_link";
+  await expect(december).toHaveAttribute("href", decemberUrl);
+  await expect(december).toHaveAttribute("target", "_blank");
+  await expect(december).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(december.locator(".cta")).toHaveText("Play →");
+  await expect(december.getByRole("img")).toHaveAttribute("src", "/print-and-plays/12.png");
+
+  await page.context().route(decemberUrl, (route) => route.fulfill({ body: "Drive folder" }));
+  await december.focus();
+  const [folder] = await Promise.all([page.waitForEvent("popup"), december.press("Enter")]);
+  await expect(folder).toHaveURL(decemberUrl);
+  await folder.close();
 });
 
-test("November Print and Play card is responsive without cropping or overflow", async ({ page }) => {
-  const november = page.getByRole("link", { name: "Xem học liệu 11 - Nghề nghiệp | Bé tài năng" });
+for (const unit of ["11 - Nghề nghiệp | Bé tài năng", "12 - Gia đình | Mùa Đông yêu thương"]) {
+  test(`Print and Play card for ${unit} is responsive without cropping or overflow`, async ({ page }) => {
+    const card = page.getByRole("link", { name: `Xem học liệu ${unit}` });
+    const description = card.locator(".unit-description");
+    const image = card.getByRole("img");
 
-  await page.setViewportSize({ width: 1200, height: 900 });
-  await page.goto("/learning/print-and-plays");
-  await expect(november.locator(".unit-description")).toBeVisible();
-  expect(await november.evaluate((card) => {
-    const art = card.querySelector(".unit-art")!.getBoundingClientRect();
-    const cardBox = card.getBoundingClientRect();
-    return art.width / cardBox.width;
-  })).toBeGreaterThan(0.4);
+    await page.setViewportSize({ width: 1200, height: 900 });
+    await page.goto("/learning/print-and-plays");
+    await expect(description).toBeVisible();
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(image).toHaveCSS("object-fit", "contain");
+    expect((await image.boundingBox())!.width / (await card.boundingBox())!.width).toBeCloseTo(0.42, 1);
 
-  await page.setViewportSize({ width: 768, height: 900 });
-  expect(await november.evaluate((card) => {
-    const art = card.querySelector(".unit-art")!.getBoundingClientRect();
-    const cardBox = card.getBoundingClientRect();
-    return art.width / cardBox.width;
-  })).toBeGreaterThan(0.9);
-  await expect(november.locator(".unit-description")).toBeVisible();
+    await page.setViewportSize({ width: 768, height: 900 });
+    expect((await image.boundingBox())!.width / (await card.boundingBox())!.width).toBeGreaterThan(0.9);
+    await expect(description).toBeVisible();
 
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(november.locator(".unit-description")).toBeHidden();
-  await expect(november.locator(".cta")).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-});
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(description).toBeHidden();
+    await expect(card.locator(".cta")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+}

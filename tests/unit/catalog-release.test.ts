@@ -9,6 +9,15 @@ import {
 } from "@/server/catalog-release";
 
 describe("catalog release transactions", () => {
+  test("allows the full catalog sync up to two minutes in one atomic transaction", async () => {
+    const transaction = vi.fn().mockResolvedValue(undefined);
+    const db = { $transaction: transaction } as unknown as PrismaClient;
+
+    await applyCatalogTransaction(db, {} as ParsedCatalog);
+
+    expect(transaction).toHaveBeenCalledWith(expect.any(Function), { timeout: 120_000 });
+  });
+
   test("reports that a failed catalog sync transaction rolled back without partial import", async () => {
     const db = {
       $transaction: vi.fn().mockRejectedValue(new Error("database write failed")),

@@ -40,7 +40,7 @@ export async function applyCatalogTransaction(db: PrismaClient, catalog: ParsedC
     await db.$transaction(async (tx) => {
       await syncReferenceData(tx, catalog);
       await syncResources(tx, catalog);
-    });
+    }, { timeout: 120_000 });
   } catch (cause) {
     throw new Error(
       "Đồng bộ thất bại: transaction đã rollback; không có dữ liệu catalog nào được import một phần.",

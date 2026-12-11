@@ -24,12 +24,14 @@
 
 ## Smoke test
 
-Verify the 148 manifest resources exist in production and are all `ACTIVE`, with category counts Watch 71, Read 39, Songs & Poems 25, Digital Flashcards 12, and Print and Plays 1. This includes 50 November resources: Watch 24, Read 14, Songs & Poems 8, and Digital Flashcards 4. Report any database records outside the manifest separately; sync preserves them.
+Verify that all 200 manifest resources exist in production and are `ACTIVE`. The catalog contains Watch 94, Read 56, Songs & Poems 33, Digital Flashcards 16, and Print and Plays 1. Report any database records outside the manifest. Sync preserves them.
 
-Confirm the home page and each category route load; test the Level, Product Name, and Curriculum Unit filters for `11 - Nghề nghiệp | Bé tài năng`. Verify the 50 November resources across their routes, thumbnails, video players/readers, and representative YouTube and Heyzine providers. The November Print and Play card must open `https://drive.google.com/drive/u/2/folders/1Ukt9DHvoBpZfP9tT59mhlYN4zGUyIayJ` in a new tab. Check deployment logs, CSP behavior, and that External Access is closed.
+Verify the 52 resources under `12 - Gia đình | Mùa Đông yêu thương`: 17 Watch Dialogues, 4 Watch Stories, 2 Virtual Teacher Guide videos, 17 Dialogue Books, 8 Songs & Poems, and 4 Digital Flashcards. Check the Level, Product Name where available, and Curriculum Unit filters on the corresponding routes. Verify thumbnails and check representative YouTube playback and Heyzine readers.
+
+Confirm the home page and each category route load. On Print and Plays, verify that the December card displays its illustration and opens the supplied folder in a new tab. Check deployment logs, CSP behavior, and that External Access is closed. [December Google Drive folder](https://drive.google.com/drive/folders/1Ukt9DHvoBpZfP9tT59mhlYN4zGUyIayJ?usp=drive_link)
 
 ## Rollback
 
-`npm run content:rollback-draft` connects to the database and previews the scope. Applying it with `--confirm-draft` changes all currently ACTIVE resources whose slugs are in the manifest to DRAFT, not just the four new Poems. It does not restore prior titles, URLs, code, or migrations. Review that scope before use.
+`npm run content:rollback-draft` connects to the database and previews the scope. Applying it with `--confirm-draft` changes every currently ACTIVE resource whose slug is in the manifest to DRAFT. Use an earlier reviewed manifest to restore prior catalog values.
 
 For a code rollback, redeploy the last known-good Git commit. Restore earlier catalog values through a separately reviewed sync; treat migration rollback as a separate operation.

@@ -19,7 +19,7 @@ test("development serves every configured learning resource group", async () => 
     { categorySlug: "songs" }, { categorySlug: "digital-flashcards" }, { categorySlug: "print-and-plays" },
   ];
   const groups = await Promise.all(scopes.map(listResources));
-  expect(new Set(groups.flat().map((item) => item.slug)).size).toBe(148);
+  expect(new Set(groups.flat().map((item) => item.slug)).size).toBe(200);
   expect(groups.every((items) => items.length > 0)).toBe(true);
   expect(await getVideoResource(scopes[0], groups[0][0].slug)).toEqual(groups[0][0]);
   expect(await listResources({ categorySlug: "missing" })).toEqual([]);

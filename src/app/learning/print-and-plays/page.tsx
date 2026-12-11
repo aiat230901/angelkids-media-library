@@ -31,6 +31,14 @@ export default async function PrintAndPlaysPage() {
         altText: "Minh họa Print and Play tháng 11: Nghề nghiệp | Bé tài năng",
         curriculumUnit: { id: "11-nghe-nghiep", monthNumber: "11", displayLabel: "11 - Nghề nghiệp | Bé tài năng", sortOrder: 30 },
       }} />
+      <PrintAndPlayCard hideDescriptionOnMobile resource={{
+        assetName: "Print and Play",
+        description: "12 - Gia đình | Mùa Đông yêu thương",
+        externalUrl: "https://drive.google.com/drive/folders/1Ukt9DHvoBpZfP9tT59mhlYN4zGUyIayJ?usp=drive_link",
+        thumbnailUrl: "/print-and-plays/12.png",
+        altText: "Minh họa Print and Play tháng 12: Gia đình | Mùa Đông yêu thương",
+        curriculumUnit: { id: "12-gia-dinh", monthNumber: "12", displayLabel: "12 - Gia đình | Mùa Đông yêu thương", sortOrder: 40 },
+      }} />
     </section>
   </main>;
 }

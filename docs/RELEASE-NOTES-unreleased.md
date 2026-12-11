@@ -15,26 +15,28 @@ Each uses the official YouTube thumbnail URL. Tests verify Level, Product Name, 
 
 ## Print and Plays
 
-The November card opens `https://drive.google.com/drive/u/2/folders/1Ukt9DHvoBpZfP9tT59mhlYN4zGUyIayJ` in a new tab with the supplied illustration. No additional Print and Play resource record is created.
+The November and December cards use the supplied illustrations and open their Google Drive folders in new tabs. Both cards are rendered from page content. [November folder](https://drive.google.com/drive/u/2/folders/1Ukt9DHvoBpZfP9tT59mhlYN4zGUyIayJ), [December folder](https://drive.google.com/drive/folders/1Ukt9DHvoBpZfP9tT59mhlYN4zGUyIayJ?usp=drive_link)
 
 ## November catalog
 
 Added 50 ACTIVE resources under `11 - Nghề nghiệp | Bé tài năng`: Watch 24 (Dialogues 14, Virtual Teacher Guide 6, Stories 4), Read 14 Dialogue Books, Songs & Poems 8, and Digital Flashcards 4. The YouTube items use official thumbnails; Flashcards and Dialogue Books use their supplied Heyzine first-page thumbnails.
 
+## December catalog
+
+Added 52 ACTIVE resources under `12 - Gia đình | Mùa Đông yêu thương`: 17 Watch Dialogues, 4 Watch Stories, 2 Virtual Teacher Guide videos, 17 Dialogue Books, 8 Songs & Poems, and 4 Digital Flashcards. Videos use YouTube thumbnails. The Heyzine resources use each flipbook's first-page thumbnail, landscape for Dialogue Books and portrait for Digital Flashcards.
+
+The catalog sync transaction allows up to 120 seconds. Sync remains atomic.
+
 ## Release target
 
-148 unique manifest resources, all ACTIVE: Watch 71, Read 39, Songs & Poems 25, Digital Flashcards 12, Print and Plays 1. September has 36 resources, October 62, and November 50. No schema or migration files are changed in this release diff.
+The manifest has 200 unique ACTIVE resources: Watch 94, Read 56, Songs & Poems 33, Digital Flashcards 16, and Print and Plays 1. September has 36 resources, October 62, November 50, and December 52. This release uses the existing Prisma schema and migrations.
 
 Production migration, deployment, catalog sync, smoke test, and tagging are still pending.
 
-## Local freeze verification — 2026-11-10
+## Local freeze verification — 2026-12-12
 
-- Lint and typecheck passed.
-- 96 unit tests and 46 browser E2E tests passed on desktop and mobile.
-- Manifest validation, lint, and typecheck passed.
-- Local PostgreSQL contains 148 total resources, all ACTIVE; local sync dry-run reports 148 unchanged.
-- Production-mode CSP tested from local configuration includes the required reader and thumbnail hosts, omits unsafe-eval, and upgrades insecure requests. Actual Vibe environment variables and production database state remain unverified.
-- Updated the Virtual Teacher Guide E2E expectation to 20 videos and added browser coverage for the November Drive card's desktop, tablet, and mobile layout.
-- Standard env files and generated directories are ignored, including `.env.staging` and `.env.test`; stage only the reviewed release files.
-- SESSION3-HANDOFF.md, SESSION4-HANDOFF.md, and SESSION5-HANDOFF.md are pre-existing untracked local files outside this release scope.
-- This checkpoint performs no staging, commit, push, production migration/deployment/sync, or tagging.
+- Lint, typecheck, manifest validation, and the production build passed locally. The build used a placeholder PostgreSQL URL on an unused loopback port.
+- All 96 unit tests and 48 desktop and mobile E2E tests passed. The Virtual Teacher Guide route lists 22 videos and the December filter returns two. The December Drive card was verified at desktop, tablet, and mobile widths.
+- Local PostgreSQL contains 200 ACTIVE resources, 52 from December. The sync dry-run reported 200 unchanged resources.
+- Live Vibe configuration and production PostgreSQL are pending verification during the release.
+- Exclude the root `11.png` and the three local `SESSION*-HANDOFF.md` files from release staging.
